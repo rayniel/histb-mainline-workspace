@@ -1,0 +1,15 @@
+/.cache/
+/linux/
+/linux-src/
+/out/
+/.pc/
+*.dtb
+*.dtbo
+*.img
+*.log
+*.tmp
+*.o
+*.ko
+*.mod
+*.mod.c
+
