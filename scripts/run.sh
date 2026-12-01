@@ -34,7 +34,7 @@ mkdir -p /tmp/histb-mainline-home
 "$RUNTIME" run --rm "${TTY_FLAGS[@]}" \
     "${USER_FLAGS[@]}" \
     --env HOME=/tmp/histb-mainline-home \
-    --env JOBS="${JOBS:-2}" \
+    --env JOBS="${JOBS:-$(nproc)}" \
     --env FORCE="${FORCE:-0}" \
     --env CONFIG="${CONFIG:-multi_v7_defconfig}" \
     --env CONFIG_FRAGMENT="${CONFIG_FRAGMENT:-}" \

@@ -25,21 +25,8 @@ git -C "$cache_dir" fetch --depth=1 origin "$base_sha"
 mkdir -p "$source_dir"
 git -C "$cache_dir" archive "$base_sha" | tar -x -C "$source_dir"
 
-quilt_rc="$ROOT/patches/quilt.conf"
-if [[ ! -f "$ROOT/patches/series" ]]; then
-    echo "warning: upstream series is missing; using a generated, filename-sorted verification series" >&2
-    quilt_store="$ROOT/.cache/quilt-store"
-    rm -rf "$quilt_store"
-    mkdir -p "$quilt_store"
-    cp "$quilt_rc" "$quilt_store/quilt.conf"
-    find "$ROOT/patches" -maxdepth 1 -type f -name '*.patch' -printf '%f\n' \
-        | LC_ALL=C sort > "$quilt_store/series"
-    while IFS= read -r patch; do
-        ln -s "$ROOT/patches/$patch" "$quilt_store/$patch"
-    done < "$quilt_store/series"
-    quilt_rc="$quilt_store/quilt.conf"
-fi
+"$ROOT/scripts/series.sh" --check
 
 cd "$source_dir"
-quilt --quiltrc="$quilt_rc" push -a
+quilt --quiltrc="$ROOT/patches/quilt.conf" push -a
 printf 'Prepared Linux %s with the complete HiSTB patch series.\n' "$base_sha"

@@ -20,6 +20,9 @@ Podman/Docker 提供可重复的 32 位 ARM 构建环境，并把
 │   ├── entrypoint.sh
 │   ├── prepare.sh
 │   ├── run.sh
+│   ├── series.sh
+│   ├── status.sh
+│   ├── clean.sh
 │   └── sync-upstream.sh
 ├── linux/                   # 忽略的已打补丁源码
 ├── out/                     # 忽略的构建输出
@@ -28,9 +31,9 @@ Podman/Docker 提供可重复的 32 位 ARM 构建环境，并把
 
 本仓库不包含 Linux 源码归档、SDK、厂商预编译固件、密钥或生成的镜像。
 
-> 上游当前提交 `64336a8` 的 README 声明有 `series`，但实际仓库缺少该文件。
-> `prepare.sh` 会临时按补丁编号生成验证顺序，不修改或提交 `patches`
-> submodule。上游恢复正式 `series` 后，脚本会改用它。
+> 社区提交 `64336a8` 的 README 声明有 `series`，但原仓库缺少该文件。
+> workspace 的 `hi3798mv100-work` 分支通过 `scripts/series.sh` 补齐并提交它。
+> `prepare.sh` 会拒绝缺失或不完整的 `series`，避免依赖隐式顺序。
 
 ## 首次克隆
 
@@ -113,6 +116,12 @@ FORCE=1 ./scripts/run.sh ./scripts/prepare.sh
 默认使用 `multi_v7_defconfig`：
 
 ```bash
+./scripts/run.sh ./scripts/build.sh zImage modules dtbs
+```
+
+默认并行数取容器可见的全部 CPU 核心；可用 `JOBS=N` 限制并行度：
+
+```bash
 JOBS=4 ./scripts/run.sh ./scripts/build.sh zImage modules dtbs
 ```
 
@@ -120,7 +129,6 @@ JOBS=4 ./scripts/run.sh ./scripts/build.sh zImage modules dtbs
 
 ```bash
 CONFIG_FRAGMENT=configs/hi3798mv100-docker.config \
-  JOBS=4 \
   ./scripts/run.sh ./scripts/build.sh zImage modules dtbs
 ```
 
@@ -140,6 +148,51 @@ CONFIG=multi_v7_defconfig \
 ```bash
 ./scripts/run.sh bash
 ```
+
+## 增量编译和持久缓存
+
+以下目录全部挂载在宿主机 workspace 中，不会因容器退出而消失：
+
+```text
+linux/          # 已打补丁源码和 quilt .pc 状态
+out/arm/        # Kconfig、对象文件和最终镜像
+.cache/linux.git# 固定上游提交的本地缓存
+.cache/ccache   # GCC 编译器缓存
+```
+
+首次编译后，修改驱动或 DTS 可继续运行原构建命令，只重新编译受影响目标。
+不要重新运行 `FORCE=1 prepare.sh`；该命令会删除整个源码树和 quilt 状态。
+
+查看持久化状态和 ccache 命中：
+
+```bash
+./scripts/run.sh ./scripts/status.sh
+```
+
+显式清理构建目录或编译器缓存：
+
+```bash
+./scripts/clean.sh build
+./scripts/run.sh ./scripts/clean.sh ccache
+```
+
+## series 维护
+
+补丁文件命名已经包含社区要求的依赖顺序。补全或重排 `patches/series`：
+
+```bash
+./scripts/series.sh
+./scripts/series.sh --check
+```
+
+只检查当前顺序是否覆盖全部 `.patch`：
+
+```bash
+./scripts/series.sh --check
+```
+
+检查通过后提交 `patches/series` 到 patch Fork 的开发分支，再提交 workspace
+中的 submodule 指针。
 
 ## quilt 工作流
 

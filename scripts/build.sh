@@ -6,7 +6,7 @@ SOURCE="$ROOT/linux"
 OUTPUT="$ROOT/out/arm"
 CONFIG=${CONFIG:-multi_v7_defconfig}
 CONFIG_FRAGMENT=${CONFIG_FRAGMENT:-}
-JOBS=${JOBS:-2}
+JOBS=${JOBS:-$(nproc)}
 
 if [[ ! -f "$SOURCE/Makefile" ]]; then
     echo "error: Linux source is missing; run scripts/prepare.sh first" >&2
@@ -26,4 +26,5 @@ if [[ ! -f "$OUTPUT/.config" ]]; then
     fi
 fi
 make -C "$SOURCE" ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- \
+    CC="ccache arm-linux-gnueabihf-gcc" \
     O="$OUTPUT" "$@" -j "$JOBS"
