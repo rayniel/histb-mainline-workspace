@@ -150,6 +150,35 @@ CONFIG=multi_v7_defconfig \
 ./scripts/run.sh bash
 ```
 
+## 打包旧 Fastboot 可加载镜像
+
+主线产物是分离的 `zImage` 和 DTB，旧 SDK 使用 legacy U-Boot image。根据
+真实 Hi3798MV100 Fastboot 日志，使用 load/entry address `0x02000000`，将
+EC6108V9C DTB 追加到 zImage 后生成兼容镜像：
+
+```bash
+./scripts/run.sh ./scripts/package.sh
+```
+
+生成：
+
+```text
+out/images/hi3798mv100-zImage-dtb.bin
+out/images/hi_kernel.bin
+```
+
+默认限制为当前启动参数中 `20M(kernel)` 所允许的大小。确认了不同分区表后，
+可覆盖：
+
+```bash
+MAX_SIZE=$((32 * 1024 * 1024)) \
+  ./scripts/run.sh ./scripts/package.sh
+```
+
+首轮测试建议只通过 Fastboot/TFTP 内存加载，不要覆盖当前 eMMC kernel 分区。
+确保使用与你的硬件匹配的 DTB；当前脚本对应
+`hi3798mv100-ec6108v9c.dtb`。
+
 ## 配置内核驱动
 
 打开图形化配置菜单：

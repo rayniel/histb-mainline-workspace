@@ -45,5 +45,9 @@ mkdir -p /tmp/histb-mainline-home
     --env CONFIG="${CONFIG:-multi_v7_defconfig}" \
     --env CONFIG_FRAGMENT="${CONFIG_FRAGMENT:-}" \
     --env KERNEL_REPOSITORY="${KERNEL_REPOSITORY:-}" \
+    --env LOADADDR="${LOADADDR:-0x02000000}" \
+    --env ENTRYADDR="${ENTRYADDR:-0x02000000}" \
+    --env IMAGE_NAME="${IMAGE_NAME:-}" \
+    --env MAX_SIZE="${MAX_SIZE:-}" \
     --volume "$WORKSPACE_DIR:/workspace" \
     "$IMAGE" "$@"
