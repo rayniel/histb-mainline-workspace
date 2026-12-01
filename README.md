@@ -18,6 +18,7 @@ Podman/Docker 提供可重复的 32 位 ARM 构建环境，并把
 │   ├── build.sh
 │   ├── check.sh
 │   ├── entrypoint.sh
+│   ├── menuconfig.sh
 │   ├── prepare.sh
 │   ├── run.sh
 │   ├── series.sh
@@ -148,6 +149,40 @@ CONFIG=multi_v7_defconfig \
 ```bash
 ./scripts/run.sh bash
 ```
+
+## 配置内核驱动
+
+打开图形化配置菜单：
+
+```bash
+./scripts/run.sh --menuconfig
+```
+
+修改后保存退出，再运行：
+
+```bash
+./scripts/run.sh ./scripts/build.sh zImage modules dtbs
+```
+
+配置位于 `out/arm/.config`，不会因为退出容器而丢失。日常驱动调整不需要重做
+`prepare.sh`，也不会覆盖 quilt 补丁。
+
+稳定、需要版本控制的选项应整理到 `configs/*.config`，不要只保留本地
+`.config`。例如：
+
+```bash
+grep '^CONFIG_USB' out/arm/.config
+```
+
+确定需要的选项后，加入对应配置片段：
+
+```bash
+CONFIG_FRAGMENT=configs/hi3798mv100-docker.config \
+  ./scripts/run.sh ./scripts/build.sh zImage modules dtbs
+```
+
+底层 Make 调用已由 `--menuconfig` 封装，日常使用不需要手工输入 `ARCH`、
+`CROSS_COMPILE` 或 `O=`。
 
 ## 增量编译和持久缓存
 

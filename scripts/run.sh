@@ -21,6 +21,11 @@ if [[ "${1:-}" == "--build-image" ]]; then
     exit 0
 fi
 
+if [[ "${1:-}" == "--menuconfig" ]]; then
+    shift
+    set -- ./scripts/menuconfig.sh "$@"
+fi
+
 if ! "$RUNTIME" image inspect "$IMAGE" >/dev/null 2>&1; then
     "$RUNTIME" build -t "$IMAGE" -f "$WORKSPACE_DIR/Containerfile" "$WORKSPACE_DIR"
 fi
@@ -34,6 +39,7 @@ mkdir -p /tmp/histb-mainline-home
 "$RUNTIME" run --rm "${TTY_FLAGS[@]}" \
     "${USER_FLAGS[@]}" \
     --env HOME=/tmp/histb-mainline-home \
+    --env TERM="${TERM:-xterm-256color}" \
     --env JOBS="${JOBS:-$(nproc)}" \
     --env FORCE="${FORCE:-0}" \
     --env CONFIG="${CONFIG:-multi_v7_defconfig}" \
