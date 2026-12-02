@@ -324,6 +324,10 @@ git -C patches push --force-with-lease origin hi3798mv100-work
 
 第一阶段建议只做 headless，并保留旧 Linux 4.4 系统作为回退基线。
 
+Hi3798MV100 eMMC 的 DTS 使用 `hisilicon,hi3798cv200-dw-mshc`。它必须同时
+启用 `CONFIG_MMC_DW_HI3798CV200`；否则仅会枚举 SD 控制器，内核会停在
+`Waiting for root device /dev/mmcblk0pX...`。
+
 ## 安全边界
 
 - 不提交 CA 密钥、私有证书、bootloader 签名密钥。
