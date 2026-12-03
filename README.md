@@ -154,7 +154,7 @@ CONFIG=multi_v7_defconfig \
 
 主线产物是分离的 `zImage` 和 DTB，旧 SDK 使用 legacy U-Boot image。根据
 真实 Hi3798MV100 Fastboot 日志，使用 load/entry address `0x02000000`，将
-EC6108V9C DTB 追加到 zImage 后生成兼容镜像：
+HG680-J DTB 追加到 zImage 后生成兼容镜像：
 
 ```bash
 ./scripts/run.sh ./scripts/package.sh
@@ -165,7 +165,42 @@ EC6108V9C DTB 追加到 zImage 后生成兼容镜像：
 ```text
 out/images/hi3798mv100-zImage-dtb.bin
 out/images/hi_kernel.bin
+out/images/hi3798mv100-modules.tar.xz
 ```
+
+如需重新打包 EC6108V9C，显式选择旧板 DTB：
+
+```bash
+DTB_NAME=hi3798mv100-ec6108v9c.dtb \
+  ./scripts/run.sh ./scripts/package.sh
+```
+
+模块包解压到根文件系统的 `/`。RTL8188ETV 和 RTL8188FTV 都使用主线
+`rtl8xxxu` 驱动，同时需要 `firmware-realtek` 提供的固件：
+
+```bash
+sudo tar -C / -xJf out/images/hi3798mv100-modules.tar.xz
+sudo apt install firmware-realtek
+sudo modprobe rtl8xxxu
+```
+
+所需固件分别为：
+
+```text
+RTL8188ETV/RTL8188EU: /lib/firmware/rtlwifi/rtl8188eufw.bin
+RTL8188FTV/RTL8188FU: /lib/firmware/rtlwifi/rtl8188fufw.bin
+```
+
+可用以下命令验证识别结果：
+
+```bash
+lsusb -nn
+dmesg | grep -Ei 'rtl8xxxu|8188'
+ip -br link
+```
+
+其中 RTL8188ETV 常见 ID 为 `0bda:0179`，RTL8188FTV 常见 ID 为
+`0bda:f179`。
 
 默认限制为当前启动参数中 `20M(kernel)` 所允许的大小。确认了不同分区表后，
 可覆盖：
